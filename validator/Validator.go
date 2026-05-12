@@ -4,6 +4,7 @@ package validator
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 )
 
 type Validator struct {
@@ -26,5 +27,31 @@ func (validator *Validator) Validate(args []string) {
 }
 
 func (validator *Validator) runFile(filename string) {
-	fmt.Printf("Validating file: %s\n", filename)
+	ext := filepath.Ext(filename)
+	if ext != ".env" {
+		fmt.Printf("Error: %s is not a .env file.\n", filename)
+		os.Exit(1)
+	}
+
+	path, err := os.Getwd()
+	check(err)
+
+	f := filepath.Join(path, filename)
+	fmt.Printf("Validating file: %s\n", f)
+	file, err := os.Open(f)
+	check(err)
+	defer file.Close()
+
+	validator.run(file)
+}
+
+func (validator *Validator) run(file *os.File) {
+	scanner := NewScanner()
+	scanner.ScanTokens(file)
+}
+
+func check(e error) {
+	if e != nil {
+		panic(e)
+	}
 }
