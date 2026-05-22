@@ -1,4 +1,4 @@
-// Pckage main runs the application and initializes the validator.
+// Package main runs the application and initializes the validator.
 package main
 
 import (
